@@ -39,9 +39,9 @@ import { PayloadDto } from './auth/types/jwtPayload.dto';
             let jwtPayload: PayloadDto | null = null;
             if (token) {
               try {
-                jwtPayload = (await jwtService.verifyAsync(token, {
+                jwtPayload = await jwtService.verifyAsync<PayloadDto>(token, {
                   secret,
-                })) as PayloadDto;
+                });
               } catch (error) {
                 throw new UnauthorizedException(error);
               }
