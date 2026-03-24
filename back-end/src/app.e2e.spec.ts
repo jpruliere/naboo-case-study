@@ -1,16 +1,20 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { randomUUID } from 'crypto';
-import { BaseAppModule } from './app.module';
+import { AppModule } from './app.module';
 import { INestApplication } from '@nestjs/common';
 import * as request from 'supertest';
-import { TestModule, closeInMongodConnection } from './test/test.module';
+import { TestModule } from './test/test.module';
+import { MongooseModule } from '@nestjs/mongoose';
 
 describe('App e2e', () => {
   let app: INestApplication;
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
-      imports: [TestModule, BaseAppModule],
-    }).compile();
+      imports: [AppModule],
+    })
+    .overrideModule(MongooseModule)
+    .useModule(TestModule)
+    .compile();
 
     app = module.createNestApplication();
     await app.init();
@@ -19,10 +23,7 @@ describe('App e2e', () => {
   afterEach(async () => {
     await app.close();
   });
-
-  afterAll(async () => {
-    closeInMongodConnection();
-  });
+  
   it('app should be defined', () => {
     expect(app).toBeDefined();
   });

@@ -61,20 +61,13 @@ import { PayloadDto } from './auth/types/jwtPayload.dto';
     MeModule,
     ActivityModule,
     SeedModule,
-  ],
-  controllers: [AppController],
-  providers: [AppService, SeedService],
-})
-export class BaseAppModule {}
-
-@Module({
-  imports: [
-    BaseAppModule,
     MongooseModule.forRootAsync({
       useFactory: () => {
         return { uri: process.env.MONGO_URI };
       },
     }),
   ],
+  controllers: [AppController],
+  providers: [AppService, SeedService],
 })
 export class AppModule {}
