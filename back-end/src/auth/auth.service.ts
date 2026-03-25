@@ -1,11 +1,10 @@
 import {
-  HttpException,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
-import { User } from 'src/user/user.schema';
+import { User } from '../user/user.schema';
 import { UserService } from '../user/user.service';
 import { SignInDto, SignInInput, SignUpInput } from './types';
 import { PayloadDto } from './types/jwtPayload.dto';
@@ -18,20 +17,22 @@ export class AuthService {
   ) {}
 
   async signIn({ email, password }: SignInInput): Promise<SignInDto> {
-    const user = await this.userService.getByEmail(email);
-    const isSamePassword = await bcrypt.compare(password, user.password);
-
-    if (!isSamePassword)
-      throw new HttpException('Wrong credentials provided', 400);
-
-    const token = await this.generateToken({ user });
-
-    await this.userService.updateToken(user.id, token);
-
-    return { access_token: token };
+    try {
+      const user = await this.userService.getByEmail(email);
+      const isSamePassword = await bcrypt.compare(password, user.password);
+  
+      if (!isSamePassword)
+        throw new UnauthorizedException('Wrong password');
+      
+      const token = await this.generateToken({ user });
+  
+      return { access_token: token };
+    } catch (err) {
+      throw new UnauthorizedException('Wrong credentials provided');
+    }
   }
 
-  async generateToken({ user }: { user: User }): Promise<string> {
+  private async generateToken({ user }: { user: User }): Promise<string> {
     const payload: PayloadDto = {
       id: user.id,
       email: user.email,
@@ -46,16 +47,21 @@ export class AuthService {
     password,
     firstName,
     lastName,
-  }: SignUpInput): Promise<User> {
+  }: SignUpInput): Promise<true> {
     const user = await this.userService.findByEmail(email);
 
-    if (user) throw new UnauthorizedException();
+    if (user) {
+      // notifyUser()
+      return true;
+    }
 
-    return this.userService.createUser({
+    await this.userService.createUser({
       email,
       password,
       firstName,
       lastName,
     });
+
+    return true;
   }
 }

@@ -3,11 +3,8 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
 import { ActivityModule } from './activity/activity.module';
 import { AppController } from './app.controller';
-import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
 import { MeModule } from './me/me.module';
-import { SeedModule } from './seed/seed.module';
-import { SeedService } from './seed/seed.service';
 import { UserModule } from './user/user.module';
 import { GraphQLModule } from '@nestjs/graphql';
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
@@ -27,10 +24,11 @@ import { PayloadDto } from './auth/types/jwtPayload.dto';
         configService: ConfigService,
       ) => {
         const secret = configService.get<string>('JWT_SECRET');
+
         return {
           autoSchemaFile: 'schema.gql',
           sortSchema: true,
-          playground: true,
+          playground: configService.get<string>('NODE_ENV') !== 'production',
           buildSchemaOptions: { numberScalarMode: 'integer' },
           context: async ({ req, res }: { req: Request; res: Response }) => {
             const token =
@@ -60,14 +58,13 @@ import { PayloadDto } from './auth/types/jwtPayload.dto';
     UserModule,
     MeModule,
     ActivityModule,
-    SeedModule,
     MongooseModule.forRootAsync({
-      useFactory: () => {
-        return { uri: process.env.MONGO_URI };
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => {
+        return { uri: configService.get('MONGO_URI') };
       },
     }),
   ],
   controllers: [AppController],
-  providers: [AppService, SeedService],
 })
 export class AppModule {}

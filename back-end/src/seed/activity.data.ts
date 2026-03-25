@@ -1,4 +1,4 @@
-import { CreateActivityInput } from 'src/activity/activity.inputs.dto';
+import { CreateActivityInput } from '../activity/activity.inputs.dto';
 
 export const activities: CreateActivityInput[] = [
   {

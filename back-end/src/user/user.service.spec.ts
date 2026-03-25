@@ -2,7 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { UserService } from './user.service';
 import { UserModule } from './user.module';
 import { randomUUID } from 'crypto';
-import { TestModule } from 'src/test/test.module';
+import { TestModule } from '../test/test.module';
 
 describe('UserService', () => {
   let userService: UserService;

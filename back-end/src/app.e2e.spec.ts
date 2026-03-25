@@ -37,16 +37,14 @@ describe('App e2e', () => {
       .send({
         query: `
           mutation {
-            register(signUpInput:{ email: "${email}", password: "${password}", firstName: "firstName", lastName: "lastName" }) {
-              email
-            }
+            register(signUpInput:{ email: "${email}", password: "${password}", firstName: "firstName", lastName: "lastName" })
           }
         `,
       })
       .expect(200);
 
     expect(signUpResponse.status).toBe(200);
-    expect(signUpResponse.body.data.register.email).toBe(email);
+    expect(signUpResponse.body.data.register).toBe(true);
 
     const signInResponse = await request(app.getHttpServer())
       .post('/graphql')

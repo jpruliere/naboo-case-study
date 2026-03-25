@@ -6,13 +6,28 @@ Unless stated otherwise, I have only implemented the small improvements.
 
 ## Back-end
 
+### Good practices
+
+- The scope-based architecture is great for such a small project, each scope (e.g. `auth`, `user`, `activity`) is used to name the folder and prefix most of the files it contains, so it is easy to find the file you are looking for.
+- And the naming convention, very classical and efficient, also helps identifying which file you should be looking for, with the use of suffixes such as `resolver`, `service` etc.
+- The code-first approach of GQL schema generation is quite approriate here since the schema is very basic and only meant for a unique client.
+- Though it provides very little control over how you want to handle errors, the use of `class-validator` decorators and the `ValidationPipe` is a quick and easy win for input validation.
+- The split between `BaseAppModule` and `AppModule` enables easy e2e testing, though it could also be done using the chainable `overrideModule` method directly on the `TestingModule` (done in Small improvements below).
+
 ### Small improvements
 
+- Remove the exposed `password` field from the schema, even if it is encrypted, it doesn't serve any purpose except reveal some info about the encryption method.
+- Obfuscate sign in/sign up errors to prevent enumeration attacks. At sign up, if the user exists, return a simpler payload (it is ignored by the front-end anyway), redirect to the sign in form all the same and send an email to the user to remind them that they already have an account. At sign in, blend all messages (here, _user not found_ and _wrong password_) into a generic one.
+- Don't expose the playground in production.
+- Trigger seeding with a command rather than at each boot, to prevent giving access to an admin account with a hardcoded password. 
 - Use exact matching for dependencies versions to prevent a chain reaction if a patch/minor update of a dependency introduces a bug, a regression or an unforeseen breaking change.
 - Add a minimalist `docker-compose.yml` to speed up developer onboarding.
 - Use flags in the `docker-compose` commands to smoothen developer experience.
 - Pin Node version to the one used in prod and use the same `@types/node` package version.
 - Remove type assertions (or use const assertion instead) when they are not needed.
+- Use the same version for dependencies that are linked together (here some Nest packages that have a shared versioning).
+- Override Mongoose module in tests rather than splitting the app module in two, and use `onModuleDestroy` hook to close the connection in test module.
+- Harmonize the paths format in imports (some are absolute, others are relative).
 
 ### Bigger improvements
 

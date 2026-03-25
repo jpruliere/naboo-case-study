@@ -1,7 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { ActivityService } from './activity.service';
 import { ActivityModule } from './activity.module';
-import { TestModule } from 'src/test/test.module';
+import { TestModule } from '../test/test.module';
 describe('ActivityService', () => {
   let service: ActivityService;
 
