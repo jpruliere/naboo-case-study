@@ -92,3 +92,23 @@ Like the GraphQL refactoring, this one also contains a risk of regression but it
 - The "toasts" messages disappear too quickly, even if the message is short, the user should be given enough time to react to the notification presence then read it at least once or twice. I extended the timeout to 3s arbitrarily, this could be configurable with an environment variable.
 - The `eslint-disable-next-line` comment does not seem to serve any purpose, I think it might have been useful with a prior version of React, probably because `router` is not listed in the dependencies of the `useEffect` hook.
 - The backend url was hardcoded in the Apollo client configuration object, which will most likely cause problems in production environments.
+
+### Bigger improvements
+
+**Protect routes on server side**
+
+Currently, on pages protected by `withAuth`, the page is first rendered then an effect hook redirects to the sign in page. The protection should happen on the server using `getServerSideProps`: the graphQL request should return an error based on the JWT value. It is already done in `my-activities.tsx` but only because it doesn't have any sense without precising whose activities should be fetched.
+
+**Display less generic error messages**
+
+Except for obfuscation reasons, the error messages from the back-end should be as precise as possible, currently they are all unused and `snackbar.error("Une erreur est survenue");` is called each time. The user should at least be aware of the nature of the error (network error, business error).
+
+**(Optional) Think as early as possible about i18n**
+
+The UI is in french for now but the back-end errors (all in english) seem to indicate a will to internationalize the app. An i18n tool should be chosen as early as possible as it is quite a big refactor.
+
+**Raise test coverage**
+
+Same as the back-end part, some tests could be written to cover contexts (mostly `authContext`, though the mutations are tested on back-end side, the evolution of the context state could be tested to make sure it clicks with the expectations), the HOCs and the main pages.
+
+Once again, using AI to draft the boilerplate and write the test scenarios could help gain some time.
