@@ -13,8 +13,8 @@ interface Snackbar {
 }
 
 export const SnackbarContext = createContext<SnackbarContextType>({
-  error: () => {},
-  success: () => {},
+  error: () => { },
+  success: () => { },
 });
 
 export const SnackbarProvider = ({
@@ -37,7 +37,7 @@ export const SnackbarProvider = ({
     if (snackbar) {
       setTimeout(() => {
         setSnackbar(null);
-      }, 1000);
+      }, 3000);
     }
   }, [snackbar]);
 

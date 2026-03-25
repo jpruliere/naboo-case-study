@@ -74,8 +74,6 @@ export default function ActivityDetails({
 
     const stringParams = searchParams.toString();
     router.push(`/explorer/${city}${stringParams ? `?${stringParams}` : ""}`);
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [city, debouncedSearchActivity, debouncedSearchPrice]);
 
   return (

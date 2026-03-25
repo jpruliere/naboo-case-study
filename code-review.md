@@ -46,6 +46,22 @@ The only tradeoff here is a breaking change when implementing these new types bu
 
 The tradeoff here is a risk of regression on insufficiently tested parts of the schema because the renaming is a massive breaking change.
 
+**Raise test coverage**
+
+The tests coverage is very poor, features should at least have some basic unit tests and more e2e scenarios could be written (right now, it is only testing a simple happy path).
+
+There is no real tradeoff here but it is a big task, though AI can help tremendously, at least to write the necessary boilerplate.
+
+**Use a data loader to prevent N+1 performance issues**
+
+Since Mongoose's population is used to link an activity to its user, an additional back and forth with the database is done for each activity that is fetched (if the field is queried). This could be mitigated by implementing a data loader pattern that caches each reference then fetch all documents in one go.
+
+A paginator could also be a good addition to maintain readability on the front-end when the activities collection grows beyond ~20 items. I'm mentioning it here because it would partially mitigate the N+1 issue by capping the N value to the maximum page size but it is not a fix: for example, if a bot runs paginated queries very quickly, it could still damage the application.
+
+**Add structured logging with context, inputs, errors etc.**
+
+Currently, the only logged message in the whole application is a message in the seed service for activities if they are inserted. It should be used more globally to provide useful feedback to developers. A decorator could be used to automate this and provide good traceability. To enable data parsing using tools like Loki or Datadog, JSON logs should be favored.
+
 **(Optional) Use clean architecture to limit repetitive imports and the number of modules overall**
 
 This is an opinionated improvement but I find Nest modules not very developer-friendly, mainly because they generate some unspecific error messages that take time and energy to investigate and fix. By separating the application into layers, we create some extra files to define types that serve as interfaces/adapters between layers but essential modules like auth and Mongoose are only exported once from the infrastructure layer module and they are made available everywhere by importing this module in the business layer once.
@@ -57,3 +73,22 @@ The risk here is quite small because any missing module can be easily spotted ev
 For now, the application only manipulates users and activities. But when it grows, it becomes more dangerous to keep using an untyped store like Mongo because any human error can compromise the information system by inserting dirty data in it. In contrast, using a strongly typed system like a RDBMS offers some security by not letting you insert unknown properties or badly typed ones for example. Performance concerns were also an argument in favor of schema-less systems but it is less true now with all majors SQL engines having great indexes and Mongo being less and less fast due to features bringing overhead.
 
 Like the GraphQL refactoring, this one also contains a risk of regression but it is also a time-consuming update (the later it is done, the more time it will take) and it brings 0 business value aside from an added layer of security. I would still recommend it if the application's info system is meant to grow, which is not the case here obviously.
+
+## Front-end
+
+### Good practices
+
+- Architecture is very clear once again, files can be found in a predictable place.
+- The `@` alias set in TypeScript is a great alternative to relative paths, especially when the files are in deeper folders, it makes the paths more readable.
+- GraphQL schema is kept in sync with a clever script that fetches the schema from the back-end via introspection.
+- The high order components are a clean abstraction of the necessity of being authenticated.
+- The `ActivityFragment` type being imported in the Activity component directly from the generated types is very clever since data only ever come from GQL queries.
+- The tests for `PageTitle` are clear and very readable with the presence of the helper functions defined at the beginning of the file. 
+
+### Small improvements
+
+- The JWT token is stored in `localStorage` which makes it vulnerable to XSS attacks. Since the server returns a cookie and Apollo client is configured to include it in requests, we don't need to store it anywhere.
+- French and english are mixed, both in the code (tests are written in french) and in the UI (some labels in the signup form are in english).
+- The "toasts" messages disappear too quickly, even if the message is short, the user should be given enough time to react to the notification presence then read it at least once or twice. I extended the timeout to 3s arbitrarily, this could be configurable with an environment variable.
+- The `eslint-disable-next-line` comment does not seem to serve any purpose, I think it might have been useful with a prior version of React, probably because `router` is not listed in the dependencies of the `useEffect` hook.
+- The backend url was hardcoded in the Apollo client configuration object, which will most likely cause problems in production environments.
