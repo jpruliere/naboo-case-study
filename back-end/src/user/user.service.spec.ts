@@ -2,7 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { UserService } from './user.service';
 import { UserModule } from './user.module';
 import { randomUUID } from 'crypto';
-import { TestModule, closeInMongodConnection } from 'src/test/test.module';
+import { TestModule } from '../test/test.module';
 
 describe('UserService', () => {
   let userService: UserService;
@@ -13,10 +13,6 @@ describe('UserService', () => {
     }).compile();
 
     userService = module.get<UserService>(UserService);
-  });
-
-  afterAll(async () => {
-    await closeInMongodConnection();
   });
 
   it('should be defined', () => {

@@ -1,21 +1,24 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
-import { ActivityService } from 'src/activity/activity.service';
-import { Activity, ActivitySchema } from 'src/activity/activity.schema';
-import { User, UserSchema } from 'src/user/user.schema';
-import { UserService } from 'src/user/user.service';
+import { ActivityService } from '../activity/activity.service';
+import { UserService } from '../user/user.service';
 import { ActivityModule } from '../activity/activity.module';
 import { UserModule } from '../user/user.module';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { SeedService } from './seed.service';
 
 @Module({
   imports: [
-    MongooseModule.forFeature([
-      { name: User.name, schema: UserSchema },
-      { name: Activity.name, schema: ActivitySchema },
-    ]),
+    ConfigModule.forRoot({ isGlobal: true }),
+    MongooseModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => {
+        return { uri: configService.get('MONGO_URI') };
+      },
+    }),
     UserModule,
     ActivityModule,
   ],
-  providers: [UserService, ActivityService],
+  providers: [SeedService],
 })
 export class SeedModule {}

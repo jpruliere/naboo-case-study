@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
-import { SignUpInput } from 'src/auth/types';
+import { SignUpInput } from '../auth/types';
 import { User } from './user.schema';
 import * as bcrypt from 'bcrypt';
 
@@ -39,15 +39,6 @@ export class UserService {
   ): Promise<User> {
     const hashedPassword = await bcrypt.hash(data.password, 10);
     const user = new this.userModel({ ...data, password: hashedPassword });
-    return user.save();
-  }
-
-  async updateToken(id: string, token: string): Promise<User> {
-    const user = await this.userModel.findById(id).exec();
-    if (!user) {
-      throw new NotFoundException('User not found');
-    }
-    user.token = token;
     return user.save();
   }
 
