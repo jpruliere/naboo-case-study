@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { AuthModule } from '../auth/auth.module';
 import { ActivityService } from './activity.service';
@@ -11,8 +11,6 @@ import { UserModule } from '../user/user.module';
     MongooseModule.forFeature([
       { name: Activity.name, schema: ActivitySchema },
     ]),
-    AuthModule,
-    UserModule,
   ],
   exports: [ActivityService],
   providers: [ActivityService, ActivityResolver],

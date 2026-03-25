@@ -12,7 +12,7 @@ import { UserResolver } from './user.resolver';
     MongooseModule.forFeature([
       { name: Activity.name, schema: ActivitySchema },
     ]),
-    forwardRef(() => ActivityModule),
+    ActivityModule,
   ],
   exports: [UserService],
   providers: [UserService, UserResolver],
