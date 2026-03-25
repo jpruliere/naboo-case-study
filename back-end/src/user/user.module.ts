@@ -1,8 +1,10 @@
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { User, UserSchema } from './user.schema';
 import { UserService } from './user.service';
 import { Activity, ActivitySchema } from '../activity/activity.schema';
+import { ActivityModule } from '../activity/activity.module';
+import { UserResolver } from './user.resolver';
 
 @Module({
   imports: [
@@ -10,8 +12,9 @@ import { Activity, ActivitySchema } from '../activity/activity.schema';
     MongooseModule.forFeature([
       { name: Activity.name, schema: ActivitySchema },
     ]),
+    forwardRef(() => ActivityModule),
   ],
   exports: [UserService],
-  providers: [UserService],
+  providers: [UserService, UserResolver],
 })
 export class UserModule {}
