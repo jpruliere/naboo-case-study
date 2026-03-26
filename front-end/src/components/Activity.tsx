@@ -1,6 +1,8 @@
 import { ActivityFragment } from "@/graphql/generated/types";
+import { useAuth, useBookmark } from "@/hooks";
 import { useGlobalStyles } from "@/utils";
-import { Badge, Button, Card, Grid, Group, Image, Text } from "@mantine/core";
+import { ActionIcon, Badge, Button, Card, Grid, Group, Image, Text, Tooltip } from "@mantine/core";
+import { IconBookmarkFilled, IconBookmark } from "@tabler/icons-react";
 import Link from "next/link";
 
 interface ActivityProps {
@@ -9,6 +11,10 @@ interface ActivityProps {
 
 export function Activity({ activity }: ActivityProps) {
   const { classes } = useGlobalStyles();
+  const { user } = useAuth();
+  const { bookmarkedIds, toggle, isLoading } = useBookmark();
+
+  const isBookmarked = bookmarkedIds.has(activity.id);
 
   return (
     <Grid.Col span={4}>
@@ -22,9 +28,31 @@ export function Activity({ activity }: ActivityProps) {
         </Card.Section>
 
         <Group position="apart" mt="md" mb="xs">
-          <Text weight={500} className={classes.ellipsis}>
+          <Text weight={500} className={classes.ellipsis} style={{ flex: 1 }}>
             {activity.name}
           </Text>
+          {user && (
+            <Tooltip
+              label={isBookmarked ? "Retirer des favoris" : "Ajouter aux favoris"}
+              withArrow
+            >
+              <ActionIcon
+                onClick={() => toggle(activity.id)}
+                loading={isLoading}
+                color={isBookmarked ? "teal" : "gray"}
+                variant={isBookmarked ? "light" : "subtle"}
+                aria-label={
+                  isBookmarked ? "Retirer des favoris" : "Ajouter aux favoris"
+                }
+              >
+                {isBookmarked ? (
+                  <IconBookmarkFilled size="1.1rem" />
+                ) : (
+                  <IconBookmark size="1.1rem" />
+                )}
+              </ActionIcon>
+            </Tooltip>
+          )}
         </Group>
 
         <Group mt="md" mb="xs">

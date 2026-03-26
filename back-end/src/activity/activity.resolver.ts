@@ -12,7 +12,6 @@ import {
 import { UseGuards } from '@nestjs/common';
 import { ActivityService } from './activity.service';
 import { AuthGuard } from '../auth/auth.guard';
-import { UserService } from '../user/user.service';
 import { Activity } from './activity.schema';
 
 import { CreateActivityInput } from './activity.inputs.dto';
@@ -23,7 +22,6 @@ import { ContextWithJWTPayload } from '../auth/types/context';
 export class ActivityResolver {
   constructor(
     private readonly activityService: ActivityService,
-    private readonly userServices: UserService,
   ) {}
 
   @ResolveField(() => ID)

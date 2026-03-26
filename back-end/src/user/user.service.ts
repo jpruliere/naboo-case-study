@@ -1,6 +1,6 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import mongoose, { Model } from 'mongoose';
 import { SignUpInput } from '../auth/types';
 import { User } from './user.schema';
 import * as bcrypt from 'bcrypt';
@@ -44,6 +44,44 @@ export class UserService {
 
   async countDocuments(): Promise<number> {
     return this.userModel.countDocuments().exec();
+  }
+
+  async addBookmark(userId: string, activityId: string): Promise<User> {
+    const user = await this.userModel.findByIdAndUpdate(
+      userId,
+      { $addToSet: { bookmarks: new mongoose.Types.ObjectId(activityId) } },
+      { new: true },
+    );
+    if (!user) throw new NotFoundException('User not found');
+    return user;
+  }
+
+  async removeBookmark(userId: string, activityId: string): Promise<User> {
+    const user = await this.userModel.findByIdAndUpdate(
+      userId,
+      { $pull: { bookmarks: new mongoose.Types.ObjectId(activityId) } },
+      { new: true },
+    );
+    if (!user) throw new NotFoundException('User not found');
+    return user;
+  }
+
+  async reorderBookmarks(userId: string, orderedIds: string[]): Promise<User> {
+    const user = await this.userModel.findById(userId);
+    if (!user) throw new NotFoundException('User not found');
+
+    // since we are strictly reordering the bookmarks, none should be added or deleted in the operation
+    const existingIds = user.bookmarks.map((id) => id.toString()).sort();
+    const incomingIds = [...orderedIds].sort();
+
+    if (JSON.stringify(existingIds) !== JSON.stringify(incomingIds)) {
+      throw new BadRequestException(
+        'Provided ids do not match the existing bookmark collection',
+      );
+    }
+
+    user.bookmarks = orderedIds.map((id) => new mongoose.Types.ObjectId(id));
+    return user.save();
   }
 
   async setDebugMode({
