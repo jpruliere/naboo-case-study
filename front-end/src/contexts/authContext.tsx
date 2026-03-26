@@ -56,11 +56,17 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       .finally(() => setIsLoading(false));
   }, [user]);
 
+  const refreshUser = async () => {
+    const res = await getUser();
+    setUser(res.data?.getMe ?? null);
+  };
+
   const handleSignin = async (input: SignInInput) => {
     try {
       setIsLoading(true);
-      const response = await signin({ variables: { signInInput: input } });
+      await signin({ variables: { signInInput: input } });
       await getUser().then((res) => setUser(res.data?.getMe || null));
+      await refreshUser();
       router.push("/profil");
     } catch (err) {
       snackbar.error("Une erreur est survenue");
